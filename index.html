@@ -610,8 +610,9 @@ if (glass) { const mk = $('#mark'), vb = mk.viewBox.baseVal; glass.print($$('pat
     if (busy || i === cur || i < 0 || i > 3) return false;
     from = cur; cur = i; dir = i > from ? 1 : -1; busy = true; t0 = now; spinV = 0; drag = null; turn = null; stay = 0;
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yawFrom = yaw; marked = false;
-    /* one single spin back to the front; if it was left turned by hand, just the rest of the way */
-    yawTo = yaw * dir < -.05 ? 0 : dir * TAU;
+    /* one single spin back to the front; if it was left turned by hand, just the rest of the way.
+       With the phone's Reduce Motion setting on, the bottle glides to its new place without the spin */
+    yawTo = calm.matches || yaw * dir < -.05 ? 0 : dir * TAU;
     if (from === 3) nightFrom = nightK; if (i === 3) { pick(false, -1); nightK = 0; }
     last = now; body.classList.remove('grab'); kick(); return true;
   };
@@ -634,7 +635,7 @@ if (glass) { const mk = $('#mark'), vb = mk.viewBox.baseVal; glass.print($$('pat
     if (nightT >= 0) { const k = clamp((now - nightT) / 310); nightK = mix(nightFrom, nightTo, k * k * (3 - 2 * k)); if (k < 1) again = true; else nightT = -1; }
     let pose = P[cur], discA = cur === 3 ? 1 : 0;
     if (busy) {
-      const tm = calm.matches ? LEN : (now - t0) / 1000, e = move(clamp(tm / LEN)), first = from < 0;
+      const tm = (now - t0) / 1000, e = move(clamp(tm / LEN)), first = from < 0;
       pose = first ? { ...P[0], s: P[0].s * mix(.94, 1, e) } : draw(P[from], P[cur], e, tm);
       yaw = mix(yawFrom, first ? 0 : yawTo, e);
       const o = 1 - clamp(tm / OUT), a = clamp((tm - IN) / INLEN), as = a * (2 - a);
